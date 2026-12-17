@@ -18,7 +18,10 @@
                 <a class="nav-link" data-widget="pushmenu" href="#" role="button"><i class="fas fa-bars"></i></a>
             </li>
             <li class="nav-item d-none d-sm-inline-block">
-                <a href="#" class="nav-link">Home</a>
+                <a th:href="@{/}" class="nav-link active">Home</a>
+            </li>
+            <li class="nav-item d-none d-sm-inline-block">
+                <a th:href="@{/profiles}" class="nav-link">API Profiles</a>
             </li>
         </ul>
         <ul class="navbar-nav ml-auto">
@@ -32,13 +35,12 @@
 
     <!-- Main Sidebar Container -->
     <aside class="main-sidebar sidebar-dark-primary elevation-4">
-        <a href="#" class="brand-link">
+        <a th:href="@{/}" class="brand-link">
             <span class="brand-text font-weight-light ml-3"><b>API</b> Tester</span>
         </a>
         <div class="sidebar">
             <div class="user-panel mt-3 pb-3 mb-3 d-flex">
                 <div class="image">
-                    <img th:src="@{/adminlte/plugins/fontawesome/webfonts/fa-solid-900.woff2}" class="img-circle elevation-2" alt="User Image" style="display:none;">
                     <div class="text-white bg-secondary rounded-circle d-flex align-items-center justify-content-center" style="width:34px;height:34px;">
                         <i class="fas fa-user"></i>
                     </div>
@@ -50,15 +52,15 @@
             <nav class="mt-2">
                 <ul class="nav nav-pills nav-sidebar flex-column" data-widget="treeview" role="menu" data-accordion="false">
                     <li class="nav-item">
-                        <a href="#" class="nav-link active">
+                        <a th:href="@{/}" class="nav-link active">
                             <i class="nav-icon fas fa-tachometer-alt"></i>
                             <p>Dashboard</p>
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a href="#" class="nav-link">
+                        <a th:href="@{/profiles}" class="nav-link">
                             <i class="nav-icon fas fa-list"></i>
-                            <p>API Profiles <span class="right badge badge-info">Milestone 2</span></p>
+                            <p>API Profiles</p>
                         </a>
                     </li>
                     <li class="nav-item">
@@ -92,9 +94,9 @@
                             <div class="card-body">
                                 <h5 class="card-title">Welcome to API Tester, <span th:text="${username}">User</span>!</h5>
                                 <p class="card-text mt-3">
-                                    Milestone 1 foundation is successfully established with Spring Boot 2, Spring Security, PostgreSQL database connectivity, local AdminLTE 3 layout, and offline asset bundling.
+                                    Milestone 1 (Foundation & Security) and Milestone 2 (API Profile Management) are fully implemented. You can now manage and test your API profiles.
                                 </p>
-                                <a href="#" class="btn btn-primary">API Profiles (Coming in Milestone 2)</a>
+                                <a th:href="@{/profiles}" class="btn btn-primary"><i class="fas fa-list"></i> Manage API Profiles</a>
                             </div>
                         </div>
                     </div>
