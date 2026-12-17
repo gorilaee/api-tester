@@ -4,12 +4,16 @@ A lightweight, profile-based web application for testing API endpoints. Built wi
 
 ---
 
-## Core Features (Milestone 1 & 2)
+## Core Features (Milestone 1, 2 & 3)
 - **User Authentication**: Secure registration, login, and session management powered by Spring Security and BCrypt.
-- **API Profile Management**: Full CRUD operations for API profiles (endpoint URLs, HTTP methods, headers, and JSON request templates) scoped per user.
-- **JSON Template Validation**: Client-side (JavaScript) and server-side (Jackson) JSON syntax validation for request templates.
+- **API Profile Management**: Full CRUD operations for API profiles (endpoint URLs, locked HTTP methods, headers, and JSON request templates) scoped per user.
+- **Dynamic JSON Form Generator**: Automatically generates interactive form fields from JSON request templates with bi-directional synchronization to the raw JSON editor.
+- **View Switcher UI**: Clean, permanent top-level toggle buttons (Form Generator vs Raw JSON) for flexible payload editing.
+- **HTTP Test Execution Engine**: Executes actual test requests (GET, POST, PUT, DELETE, PATCH) capturing status codes, duration in ms, response headers, and response bodies via Spring `RestTemplate`.
+- **Session Cookie Forwarding**: Automatically forwards session cookies (`JSESSIONID`) for local/same-origin API calls to ensure authenticated test execution matching browser sessions.
+- **Non-JSON & Error Handling**: Gracefully displays HTML error pages (404/500/login redirects) and non-JSON responses in the Response Viewer.
+- **CSRF & Anti-Cache Headers**: Integrated Spring Security CSRF headers for AJAX requests and anti-cache HTTP response headers for mobile browser compatibility.
 - **Custom Error Handling**: Professional AdminLTE-styled error pages (403, 404, 500, error) replacing default whitelabel pages.
-- **AdminLTE Dashboard**: Professional administrative dashboard interface.
 - **Offline-Ready UI**: Fully vendored local Bootstrap 4, AdminLTE, and FontAwesome assets (no CDN dependency).
 - **Database Persistence**: Spring Data JPA connected to PostgreSQL (`api_tester`) using versioned SQL migration scripts (`V1` & `V2`).
 
@@ -20,7 +24,7 @@ A lightweight, profile-based web application for testing API endpoints. Built wi
 - **Database**: PostgreSQL (`localhost:5432`)
 - **Frontend / UI**: Thymeleaf, AdminLTE 3 (local assets)
 - **Build & Server**: Apache Maven, Apache Tomcat 9
-- **Utilities**: Lombok
+- **Utilities**: Lombok, Jackson ObjectMapper
 
 ---
 
@@ -33,9 +37,9 @@ A lightweight, profile-based web application for testing API endpoints. Built wi
   - Full CRUD operations for API profiles (`api_profiles` table, linked securely to users).
   - Client-side and server-side JSON template format validation.
   - Custom AdminLTE error pages (`403`, `404`, `500`, `error`).
-- **Milestone 3: Dynamic JSON Form Generator & HTTP Request Execution Engine** 🔄 (Upcoming)
-  - Dynamic interactive form field generation from JSON request templates.
-  - Executing actual HTTP test requests (GET, POST, PUT, DELETE, PATCH) with headers and JSON payloads.
+- **Milestone 3: Dynamic JSON Form Generator & HTTP Request Execution Engine** ✅ (Completed)
+  - Dynamic interactive form field generation with bi-directional JSON sync and view switcher.
+  - HTTP Execution Engine (`RestTemplate`) supporting GET, POST, PUT, DELETE, PATCH with session cookie forwarding and non-JSON response handling.
 - **Milestone 4: Execution History Logs & Polish** ⏳ (Planned)
   - Execution history logging and response inspection.
   - Final documentation polish and v2 roadmap.
@@ -53,7 +57,7 @@ Ensure you have the following installed on your machine:
 
 ### 2. Clone Repository
 ```bash
-git clone <repository-url> api-tester
+git clone https://github.com/gorilaee/api-tester.git api-tester
 cd api-tester
 ```
 
@@ -80,7 +84,7 @@ mvn clean package -DskipTests
 
 ### 5. Run & Deploy
 
-#### Option A: Deploy to Apache Tomcat 9 (Recommended for Production/Local Tomcat Test)
+#### Option A: Deploy to Apache Tomcat 9 (Recommended)
 1. Copy the compiled WAR to Tomcat's `webapps` directory:
    ```bash
    cp target/api-tester-1.0.0.war ~/.sdkman/candidates/tomcat/9.0.40/webapps/api-tester.war
@@ -103,22 +107,4 @@ Access the application at: `http://localhost:8080`
 ## Usage
 1. Open `http://localhost:8080/api-tester/login`.
 2. Click **"Register a new membership"** to create a user account.
-3. Log in with your new credentials to access the dashboard.
-
----
-
-## Milestones & Project Roadmap
-
-- **Milestone 1: Foundation & Authentication** ✅ (Completed)
-  - Spring Boot 2.7.18, Spring Security, database-backed users (`users` table), login/register flows.
-  - Local AdminLTE 3 UI integration and versioned SQL migration `V1__init_schema.sql`.
-- **Milestone 2: API Profile Management** ✅ (Completed)
-  - Full CRUD operations for API profiles (`api_profiles` table, linked securely to users).
-  - Client-side and server-side JSON template format validation.
-  - Custom AdminLTE error pages (`403`, `404`, `500`, `error`).
-- **Milestone 3: Dynamic JSON Form Generator & HTTP Request Execution Engine** 🔄 (Upcoming)
-  - Dynamic interactive form field generation from JSON request templates.
-  - Executing actual HTTP test requests (GET, POST, PUT, DELETE, PATCH) with headers and JSON payloads.
-- **Milestone 4: Execution History Logs & Polish** ⏳ (Planned)
-  - Execution history logging and response inspection.
-  - Final documentation polish and v2 roadmap.
+3. Log in to access the dashboard and manage API profiles or test endpoints.
