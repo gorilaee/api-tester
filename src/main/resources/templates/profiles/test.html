@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="_csrf" th:content="${_csrf.token}"/>
+    <meta name="_csrf_header" th:content="${_csrf.headerName}"/>
+    <title>API Tester | Test Request - <span th:text="${profile.name}">Profile</span></title>
+    <link rel="stylesheet" th:href="@{/adminlte/plugins/fontawesome/css/all.min.css}">
+    <link rel="stylesheet" th:href="@{/adminlte/css/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/adminlte/css/adminlte.min.css}">
+    <style>
+        .response-container {
+            background-color: #1e1e1e;
+            color: #d4d4d4;
+            font-family: SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+            padding: 15px;
+            border-radius: 4px;
+            max-height: 450px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+        .form-group label {
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body class="hold-transition sidebar-mini">
+<div class="wrapper">
+
+    <!-- Navbar -->
+    <nav class="main-header navbar navbar-expand navbar-white navbar-light">
+        <ul class="navbar-nav">
+            <li class="nav-item">
+                <a class="nav-link" data-widget="pushmenu" href="#" role="button"><i class="fas fa-bars"></i></a>
+            </li>
+            <li class="nav-item d-none d-sm-inline-block">
+                <a th:href="@{/}" class="nav-link">Home</a>
+            </li>
+            <li class="nav-item d-none d-sm-inline-block">
+                <a th:href="@{/profiles}" class="nav-link">API Profiles</a>
+            </li>
+        </ul>
+        <ul class="navbar-nav ml-auto">
+            <li class="nav-item">
+                <form th:action="@{/logout}" method="post" class="form-inline">
+                    <button type="submit" class="btn btn-navbar btn-sm text-danger"><i class="fas fa-sign-out-alt"></i> Logout</button>
+                </form>
+            </li>
+        </ul>
+    </nav>
+
+    <!-- Main Sidebar Container -->
+    <aside class="main-sidebar sidebar-dark-primary elevation-4">
+        <a th:href="@{/}" class="brand-link">
+            <span class="brand-text font-weight-light ml-3"><b>API</b> Tester</span>
+        </a>
+        <div class="sidebar">
+            <div class="user-panel mt-3 pb-3 mb-3 d-flex">
+                <div class="image">
+                    <div class="text-white bg-secondary rounded-circle d-flex align-items-center justify-content-center" style="width:34px;height:34px;">
+                        <i class="fas fa-user"></i>
+                    </div>
+                </div>
+                <div class="info">
+                    <a href="#" class="d-block" th:text="${username != null ? username : 'User'}">User</a>
+                </div>
+            </div>
+            <nav class="mt-2">
+                <ul class="nav nav-pills nav-sidebar flex-column" data-widget="treeview" role="menu" data-accordion="false">
+                    <li class="nav-item">
+                        <a th:href="@{/}" class="nav-link">
+                            <i class="nav-icon fas fa-tachometer-alt"></i>
+                            <p>Dashboard</p>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a th:href="@{/profiles}" class="nav-link active">
+                            <i class="nav-icon fas fa-list"></i>
+                            <p>API Profiles</p>
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#" class="nav-link">
+                            <i class="nav-icon fas fa-history"></i>
+                            <p>History <span class="right badge badge-secondary">Milestone 4</span></p>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    </aside>
+
+    <!-- Content Wrapper -->
+    <div class="content-wrapper">
+        <div class="content-header">
+            <div class="container-fluid">
+                <div class="row mb-2">
+                    <div class="col-sm-6">
+                        <h1 class="m-0">Test API Request: <span th:text="${profile.name}">Profile Name</span></h1>
+                    </div>
+                    <div class="col-sm-6 text-right">
+                        <a th:href="@{/profiles}" class="btn btn-secondary btn-sm"><i class="fas fa-arrow-left"></i> Back to Profiles</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="content">
+            <div class="container-fluid">
+                <div class="row">
+                    <!-- Left Column: Request Builder -->
+                    <div class="col-lg-6">
+                        <div class="card card-primary card-outline">
+                            <div class="card-header">
+                                <h3 class="card-title"><i class="fas fa-paper-plane mr-1"></i> Request Configuration</h3>
+                            </div>
+                            <div class="card-body">
+                                <form id="testRequestForm">
+                                    <div class="form-row">
+                                        <div class="form-group col-md-3">
+                                            <label for="reqMethod">Method</label>
+                                            <select class="form-control bg-light" id="reqMethod" disabled>
+                                                <option value="GET" th:selected="${profile.httpMethod == 'GET'}">GET</option>
+                                                <option value="POST" th:selected="${profile.httpMethod == 'POST'}">POST</option>
+                                                <option value="PUT" th:selected="${profile.httpMethod == 'PUT'}">PUT</option>
+                                                <option value="DELETE" th:selected="${profile.httpMethod == 'DELETE'}">DELETE</option>
+                                                <option value="PATCH" th:selected="${profile.httpMethod == 'PATCH'}">PATCH</option>
+                                            </select>
+                                        </div>
+                                        <div class="form-group col-md-9">
+                                            <label for="reqUrl">Endpoint URL</label>
+                                            <input type="url" class="form-control bg-light" id="reqUrl" th:value="${profile.url}" readonly>
+                                        </div>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="reqHeaders">Headers (JSON)</label>
+                                        <textarea class="form-control font-mono" id="reqHeaders" rows="3" th:text="${profile.headers}"></textarea>
+                                    </div>
+
+                                    <!-- Request Payload Section with View Switcher -->
+                                    <div class="form-group mt-3" id="payloadSection" style="display: none;">
+                                        <div class="d-flex justify-content-between align-items-center mb-2">
+                                            <label class="font-weight-bold mb-0 text-dark"><i class="fas fa-code mr-1"></i> Request Body Payload</label>
+                                            <div class="btn-group btn-group-sm" role="group" aria-label="Payload View Switcher">
+                                                <button type="button" class="btn btn-secondary active" id="btnFormView">
+                                                    <i class="fas fa-sliders-h mr-1"></i> Form Generator
+                                                </button>
+                                                <button type="button" class="btn btn-outline-secondary" id="btnJsonView">
+                                                    <i class="fas fa-code mr-1"></i> Raw JSON
+                                                </button>
+                                            </div>
+                                        </div>
+
+                                        <!-- Form Generator View -->
+                                        <div class="card card-secondary card-outline mt-2" id="dynamicFormCard">
+                                            <div class="card-body bg-light" id="dynamicFormFields">
+                                                <!-- Generated dynamic inputs go here -->
+                                            </div>
+                                        </div>
+
+                                        <!-- Raw JSON View -->
+                                        <div class="mt-2" id="rawJsonGroup" style="display: none;">
+                                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                                <small class="text-muted">Edit raw JSON object directly</small>
+                                                <button type="button" class="btn btn-xs btn-outline-primary" id="regenerateFormBtn">
+                                                    <i class="fas fa-sync-alt"></i> Refresh Form from JSON
+                                                </button>
+                                            </div>
+                                            <textarea class="form-control font-mono" id="reqBody" rows="5" th:text="${profile.jsonTemplate}"></textarea>
+                                        </div>
+                                    </div>
+
+                                    <button type="button" id="sendRequestBtn" class="btn btn-primary btn-block btn-lg mt-4">
+                                        <i class="fas fa-play mr-1"></i> Send Request
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right Column: Response Viewer -->
+                    <div class="col-lg-6">
+                        <div class="card card-success card-outline">
+                            <div class="card-header">
+                                <h3 class="card-title"><i class="fas fa-desktop mr-1"></i> Response Viewer</h3>
+                                <div class="card-tools" id="responseStatusBadgeContainer" style="display: none;">
+                                    <span id="responseStatusBadge" class="badge badge-secondary mr-2" style="font-size: 90%;">Status: --</span>
+                                    <span id="responseTimeBadge" class="badge badge-info" style="font-size: 90%;">Time: -- ms</span>
+                                </div>
+                            </div>
+                            <div class="card-body">
+                                <div id="responsePlaceholder" class="text-center text-muted py-5">
+                                    <i class="fas fa-satellite-dish fa-3x mb-3 text-secondary"></i>
+                                    <p>Configure your request and click <b>"Send Request"</b> to test the endpoint.</p>
+                                </div>
+
+                                <div id="responseLoading" class="text-center text-primary py-5" style="display: none;">
+                                    <i class="fas fa-spinner fa-spin fa-3x mb-3"></i>
+                                    <p>Executing request...</p>
+                                </div>
+
+                                <div id="responseContent" style="display: none;">
+                                    <!-- Nav tabs -->
+                                    <ul class="nav nav-tabs" id="responseTabs" role="tablist">
+                                        <li class="nav-item">
+                                            <a class="nav-link active" id="body-tab" data-toggle="tab" href="#bodyTabContent" role="tab">Response Body</a>
+                                        </li>
+                                        <li class="nav-item">
+                                            <a class="nav-link" id="headers-tab" data-toggle="tab" href="#headersTabContent" role="tab">Response Headers</a>
+                                        </li>
+                                    </ul>
+                                    <!-- Tab content -->
+                                    <div class="tab-content pt-3" id="responseTabContent">
+                                        <div class="tab-pane fade show active" id="bodyTabContent" role="tabpanel">
+                                            <div class="d-flex justify-content-between mb-2">
+                                                <small class="text-muted" id="contentTypeInfo">Content-Type: --</small>
+                                                <button class="btn btn-xs btn-outline-secondary" onclick="copyResponseBody()">
+                                                    <i class="fas fa-copy"></i> Copy Body
+                                                </button>
+                                            </div>
+                                            <pre class="response-container" id="responseBodyView">No response yet.</pre>
+                                        </div>
+                                        <div class="tab-pane fade" id="headersTabContent" role="tabpanel">
+                                            <div class="table-responsive" style="max-height: 400px;">
+                                                <table class="table table-sm table-striped" id="responseHeadersTable">
+                                                    <thead>
+                                                        <tr>
+                                                            <th>Header</th>
+                                                            <th>Value</th>
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        <!-- Headers populated dynamically -->
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="main-footer">
+        <strong>API Tester &copy; 2026.</strong> All rights reserved.
+    </footer>
+</div>
+
+<script th:src="@{/adminlte/js/jquery.min.js}"></script>
+<script th:src="@{/adminlte/js/bootstrap.bundle.min.js}"></script>
+<script th:src="@{/adminlte/js/adminlte.min.js}"></script>
+<script th:inline="javascript">
+    const profileId = [[${profile.id}]];
+
+    // Dynamic JSON Form Generator & View Switcher Logic
+    const jsonTemplateTextarea = document.getElementById('reqBody');
+    const payloadSection = document.getElementById('payloadSection');
+    const dynamicFormCard = document.getElementById('dynamicFormCard');
+    const dynamicFormFields = document.getElementById('dynamicFormFields');
+    const rawJsonGroup = document.getElementById('rawJsonGroup');
+    const btnFormView = document.getElementById('btnFormView');
+    const btnJsonView = document.getElementById('btnJsonView');
+    const regenerateFormBtn = document.getElementById('regenerateFormBtn');
+
+    function initDynamicForm() {
+        const rawJson = jsonTemplateTextarea.value.trim();
+        if (!rawJson) {
+            payloadSection.style.display = 'none';
+            return;
+        }
+        payloadSection.style.display = 'block';
+        try {
+            const parsedObj = JSON.parse(rawJson);
+            if (typeof parsedObj === 'object' && parsedObj !== null) {
+                renderFormFields(parsedObj);
+            }
+        } catch (e) {
+            // If invalid JSON, default to raw json view
+            switchTojsonView();
+            return;
+        }
+        switchToFormView();
+    }
+
+    function switchToFormView() {
+        btnFormView.className = 'btn btn-secondary active';
+        btnJsonView.className = 'btn btn-outline-secondary';
+        dynamicFormCard.style.display = 'block';
+        rawJsonGroup.style.display = 'none';
+    }
+
+    function switchTojsonView() {
+        btnJsonView.className = 'btn btn-secondary active';
+        btnFormView.className = 'btn btn-outline-secondary';
+        rawJsonGroup.style.display = 'block';
+        dynamicFormCard.style.display = 'none';
+    }
+
+    function renderFormFields(obj, parentKey = '') {
+        dynamicFormFields.innerHTML = '';
+        const formRow = document.createElement('div');
+        formRow.className = 'row';
+
+        for (const [key, val] of Object.entries(obj)) {
+            const col = document.createElement('div');
+            col.className = 'col-md-6 mb-3';
+
+            const label = document.createElement('label');
+            label.innerText = parentKey ? `${parentKey}.${key}` : key;
+            label.className = 'small font-weight-bold text-dark';
+            col.appendChild(label);
+
+            const input = document.createElement('input');
+            input.className = 'form-control form-control-sm dynamic-field';
+            input.dataset.keyPath = key;
+
+            if (typeof val === 'boolean') {
+                input.type = 'checkbox';
+                input.checked = val;
+                input.className = 'form-check-input ml-2';
+                col.appendChild(input);
+            } else if (typeof val === 'number') {
+                input.type = 'number';
+                input.value = val;
+                col.appendChild(input);
+            } else if (typeof val === 'object' && val !== null) {
+                input.type = 'text';
+                input.value = JSON.stringify(val);
+                col.appendChild(input);
+                const hint = document.createElement('small');
+                hint.className = 'text-muted d-block';
+                hint.innerText = 'JSON object/array';
+                col.appendChild(hint);
+            } else {
+                input.type = 'text';
+                input.value = val !== null ? val : '';
+                col.appendChild(input);
+            }
+
+            // Listen to input changes to update raw JSON textarea
+            input.addEventListener('input', updateJsonFromForm);
+            input.addEventListener('change', updateJsonFromForm);
+
+            formRow.appendChild(col);
+        }
+        dynamicFormFields.appendChild(formRow);
+    }
+
+    function updateJsonFromForm() {
+        try {
+            const rawJson = jsonTemplateTextarea.value.trim();
+            let parsedObj = rawJson ? JSON.parse(rawJson) : {};
+
+            const fields = dynamicFormFields.querySelectorAll('.dynamic-field');
+            fields.forEach(field => {
+                const key = field.dataset.keyPath;
+                if (field.type === 'checkbox') {
+                    parsedObj[key] = field.checked;
+                } else if (field.type === 'number') {
+                    parsedObj[key] = field.value !== '' ? Number(field.value) : null;
+                } else {
+                    // Try parsing as JSON if it was an object/array string
+                    try {
+                        if ((field.value.startsWith('{') && field.value.endsWith('}')) || (field.value.startsWith('[') && field.value.endsWith(']'))) {
+                            parsedObj[key] = JSON.parse(field.value);
+                        } else {
+                            parsedObj[key] = field.value;
+                        }
+                    } catch (e) {
+                        parsedObj[key] = field.value;
+                    }
+                }
+            });
+
+            jsonTemplateTextarea.value = JSON.stringify(parsedObj, null, 2);
+        } catch (e) {
+            console.error('Error updating JSON from form:', e);
+        }
+    }
+
+    // View Switcher Event Listeners
+    btnFormView.addEventListener('click', switchToFormView);
+    btnJsonView.addEventListener('click', switchTojsonView);
+
+    regenerateFormBtn.addEventListener('click', function() {
+        try {
+            const rawJson = jsonTemplateTextarea.value.trim();
+            const parsedObj = JSON.parse(rawJson);
+            renderFormFields(parsedObj);
+            switchToFormView();
+        } catch (e) {
+            alert('Invalid JSON format. Please correct it before switching to Form View.');
+        }
+    });
+
+    // Initialize on page load
+    window.addEventListener('DOMContentLoaded', function() {
+        initDynamicForm();
+    });
+
+    // Send Request AJAX Handler
+    document.getElementById('sendRequestBtn').addEventListener('click', function() {
+        const url = document.getElementById('reqUrl').value.trim();
+        const method = document.getElementById('reqMethod').value;
+        const headers = document.getElementById('reqHeaders').value.trim();
+        const body = document.getElementById('reqBody').value.trim();
+
+        if (!url) {
+            alert('Please enter a valid Endpoint URL.');
+            document.getElementById('reqUrl').focus();
+            return;
+        }
+
+        // Show loading state
+        document.getElementById('responsePlaceholder').style.display = 'none';
+        document.getElementById('responseLoading').style.display = 'block';
+        document.getElementById('responseContent').style.display = 'none';
+        document.getElementById('responseStatusBadgeContainer').style.display = 'none';
+
+        const csrfToken = document.querySelector('meta[name="_csrf"]').getAttribute('content');
+        const csrfHeader = document.querySelector('meta[name="_csrf_header"]').getAttribute('content');
+
+        const executeUrl = [[@{/profiles/api/execute/}]] + profileId;
+        fetch(executeUrl, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                [csrfHeader]: csrfToken
+            },
+            body: JSON.stringify({ url, method, headers, body })
+        })
+        .then(response => response.text())
+        .then(text => {
+            let data;
+            try {
+                data = JSON.parse(text);
+            } catch (e) {
+                document.getElementById('responseLoading').style.display = 'none';
+                document.getElementById('responseContent').style.display = 'block';
+                document.getElementById('responseStatusBadgeContainer').style.display = 'block';
+
+                const statusBadge = document.getElementById('responseStatusBadge');
+                statusBadge.innerText = 'Status: 500 Server Error (Non-JSON Response)';
+                statusBadge.className = 'badge badge-danger mr-2';
+
+                document.getElementById('responseTimeBadge').innerText = 'Time: 0 ms';
+                document.getElementById('contentTypeInfo').innerText = 'Content-Type: text/html';
+
+                const bodyView = document.getElementById('responseBodyView');
+                bodyView.innerText = text;
+                return;
+            }
+
+            document.getElementById('responseLoading').style.display = 'none';
+            document.getElementById('responseContent').style.display = 'block';
+            document.getElementById('responseStatusBadgeContainer').style.display = 'block';
+
+            // Status Badge
+            const statusBadge = document.getElementById('responseStatusBadge');
+            statusBadge.innerText = `Status: ${data.statusCode} ${data.statusText}`;
+            statusBadge.className = 'badge mr-2 ' + (data.statusCode >= 200 && data.statusCode < 300 ? 'badge-success' : (data.statusCode >= 400 ? 'badge-danger' : 'badge-warning'));
+
+            // Time Badge
+            document.getElementById('responseTimeBadge').innerText = `Time: ${data.durationMs} ms`;
+
+            // Content Type
+            let contentType = 'Unknown';
+            const headersMap = data.headers || {};
+            for (const [k, v] of Object.entries(headersMap)) {
+                if (k.toLowerCase() === 'content-type') {
+                    contentType = Array.isArray(v) ? v.join(', ') : v;
+                    break;
+                }
+            }
+            document.getElementById('contentTypeInfo').innerText = `Content-Type: ${contentType}`;
+
+            // Response Body Viewer (handling JSON and non-JSON gracefully)
+            const bodyView = document.getElementById('responseBodyView');
+            if (data.json) {
+                try {
+                    const parsed = JSON.parse(data.body);
+                    bodyView.innerText = JSON.stringify(parsed, null, 2);
+                } catch (e) {
+                    bodyView.innerText = data.body;
+                }
+            } else {
+                // Non-JSON response handling (HTML, Plain Text, XML, etc.)
+                bodyView.innerText = data.body;
+            }
+
+            // Headers Table
+            const headersTbody = document.querySelector('#responseHeadersTable tbody');
+            headersTbody.innerHTML = '';
+            for (const [k, v] of Object.entries(headersMap)) {
+                const tr = document.createElement('tr');
+                const tdKey = document.createElement('td');
+                const tdVal = document.createElement('td');
+                tdKey.className = 'font-weight-bold';
+                tdKey.innerText = k;
+                tdVal.innerText = Array.isArray(v) ? v.join(', ') : v;
+                tr.appendChild(tdKey);
+                tr.appendChild(tdVal);
+                headersTbody.appendChild(tr);
+            }
+        })
+        .catch(err => {
+            document.getElementById('responseLoading').style.display = 'none';
+            document.getElementById('responseContent').style.display = 'block';
+            document.getElementById('responseStatusBadgeContainer').style.display = 'block';
+
+            document.getElementById('responseStatusBadge').innerText = 'Status: Error';
+            document.getElementById('responseStatusBadge').className = 'badge badge-danger mr-2';
+            document.getElementById('responseTimeBadge').innerText = 'Time: -- ms';
+            document.getElementById('contentTypeInfo').innerText = 'Content-Type: text/plain';
+            document.getElementById('responseBodyView').innerText = 'Failed to execute request or parse response: ' + err.message;
+        });
+    });
+
+    function copyResponseBody() {
+        const text = document.getElementById('responseBodyView').innerText;
+        navigator.clipboard.writeText(text).then(() => {
+            alert('Response body copied to clipboard!');
+        }).catch(err => {
+            console.error('Failed to copy text: ', err);
+        });
+    }
+</script>
+</body>
+</html>
