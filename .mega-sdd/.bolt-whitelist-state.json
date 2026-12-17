@@ -1,0 +1,10 @@
+{
+ "ts": "2026-12-17T06:06:05.219252Z",
+ "mode": "whitelist-scan",
+ "status": "PASS",
+ "bolt_units_seen": 0,
+ "units_checked": 0,
+ "issues_count": 0,
+ "issues": [],
+ "next_action": "Every bolt commit stayed inside its unit's target_files whitelist."
+}
