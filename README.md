@@ -45,9 +45,10 @@ cd api-tester
    ```sql
    CREATE DATABASE api_tester;
    ```
-3. Apply the initial schema migration script:
+3. Apply the database migration scripts:
    ```bash
    psql -h localhost -U postgres -d api_tester -f src/main/resources/db/migration/V1__init_schema.sql
+   psql -h localhost -U postgres -d api_tester -f src/main/resources/db/migration/V2__create_api_profiles.sql
    ```
 
 ### 4. Build the Application

@@ -19,9 +19,10 @@ This guide covers setting up the database, building the application via Maven, a
    ```sql
    CREATE DATABASE api_tester;
    ```
-3. Run the versioned initialization script (`src/main/resources/db/migration/V1__init_schema.sql`) to create the `users` table and indexes:
+3. Run the versioned database migration scripts (`V1` and `V2`):
    ```bash
    psql -U postgres -d api_tester -f src/main/resources/db/migration/V1__init_schema.sql
+   psql -U postgres -d api_tester -f src/main/resources/db/migration/V2__create_api_profiles.sql
    ```
 
 ---
