@@ -21,6 +21,24 @@ A lightweight, profile-based web application for testing API endpoints. Built wi
 
 ---
 
+## Milestones & Project Roadmap
+
+- **Milestone 1: Foundation & Authentication** ✅ (Completed)
+  - Spring Boot 2.7.18, Spring Security, database-backed users (`users` table), login/register flows.
+  - Local AdminLTE 3 UI integration and versioned SQL migration `V1__init_schema.sql`.
+- **Milestone 2: API Profile Management** ✅ (Completed)
+  - Full CRUD operations for API profiles (`api_profiles` table, linked securely to users).
+  - Client-side and server-side JSON template format validation.
+  - Custom AdminLTE error pages (`403`, `404`, `500`, `error`).
+- **Milestone 3: Dynamic JSON Form Generator & HTTP Request Execution Engine** 🔄 (Upcoming)
+  - Dynamic interactive form field generation from JSON request templates.
+  - Executing actual HTTP test requests (GET, POST, PUT, DELETE, PATCH) with headers and JSON payloads.
+- **Milestone 4: Execution History Logs & Polish** ⏳ (Planned)
+  - Execution history logging and response inspection.
+  - Final documentation polish and v2 roadmap.
+
+---
+
 ## Getting Started & Local Setup
 
 ### 1. Prerequisites
