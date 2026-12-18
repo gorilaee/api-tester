@@ -24,5 +24,5 @@ spring:
 
 logging:
     level:
-      org.springframework.security: DEBUG
-      com.example.apityster: DEBUG
+      org.springframework.security: INFO
+      com.example.apityster: INFO
