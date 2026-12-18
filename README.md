@@ -4,7 +4,7 @@ A lightweight, profile-based web application for testing API endpoints. Built wi
 
 ---
 
-## Core Features (Milestone 1, 2 & 3)
+## Core Features (Milestone 1, 2, 3 & 4)
 - **User Authentication**: Secure registration, login, and session management powered by Spring Security and BCrypt.
 - **API Profile Management**: Full CRUD operations for API profiles (endpoint URLs, locked HTTP methods, headers, and JSON request templates) scoped per user.
 - **Dynamic JSON Form Generator**: Automatically generates interactive form fields from JSON request templates with bi-directional synchronization to the raw JSON editor.
@@ -14,8 +14,9 @@ A lightweight, profile-based web application for testing API endpoints. Built wi
 - **Non-JSON & Error Handling**: Gracefully displays HTML error pages (404/500/login redirects) and non-JSON responses in the Response Viewer.
 - **CSRF & Anti-Cache Headers**: Integrated Spring Security CSRF headers for AJAX requests and anti-cache HTTP response headers for mobile browser compatibility.
 - **Custom Error Handling**: Professional AdminLTE-styled error pages (403, 404, 500, error) replacing default whitelabel pages.
+- **Execution History Logs**: Full logging of API test executions with request details, status badges, response inspection, and history clearing.
 - **Offline-Ready UI**: Fully vendored local Bootstrap 4, AdminLTE, and FontAwesome assets (no CDN dependency).
-- **Database Persistence**: Spring Data JPA connected to PostgreSQL (`api_tester`) using versioned SQL migration scripts (`V1` & `V2`).
+- **Database Persistence**: Spring Data JPA connected to PostgreSQL (`api_tester`) using versioned SQL migration scripts (`V1`, `V2`, `V3`).
 
 ---
 
@@ -40,9 +41,10 @@ A lightweight, profile-based web application for testing API endpoints. Built wi
 - **Milestone 3: Dynamic JSON Form Generator & HTTP Request Execution Engine** ✅ (Completed)
   - Dynamic interactive form field generation with bi-directional JSON sync and view switcher.
   - HTTP Execution Engine (`RestTemplate`) supporting GET, POST, PUT, DELETE, PATCH with session cookie forwarding and non-JSON response handling.
-- **Milestone 4: Execution History Logs & Polish** ⏳ (Planned)
-  - Execution history logging and response inspection.
-  - Final documentation polish and v2 roadmap.
+- **Milestone 4: Execution History Logs & Polish** ✅ (Completed)
+  - Database-backed execution history logging (`api_execution_history` table).
+  - AdminLTE-styled execution history list and detailed inspection views with status badges and clearing capability.
+  - Final documentation polish and Tomcat deployment readiness.
 
 ---
 
@@ -74,6 +76,7 @@ cd api-tester
    ```bash
    psql -h localhost -U postgres -d api_tester -f src/main/resources/db/migration/V1__init_schema.sql
    psql -h localhost -U postgres -d api_tester -f src/main/resources/db/migration/V2__create_api_profiles.sql
+   psql -h localhost -U postgres -d api_tester -f src/main/resources/db/migration/V3__create_execution_history.sql
    ```
 
 ### 4. Build the Application

@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.*;
 
 import com.example.apityster.dto.ApiResponseDto;
 import com.example.apityster.service.ApiExecutionService;
+import com.example.apityster.service.ApiExecutionHistoryService;
 import java.util.List;
 import java.util.Map;
 
@@ -23,6 +24,9 @@ public class ProfileController {
 
     @Autowired
     private ApiExecutionService apiExecutionService;
+
+    @Autowired
+    private ApiExecutionHistoryService historyService;
 
     @GetMapping
     public String listProfiles(Model model, @AuthenticationPrincipal UserDetails userDetails) {
@@ -68,7 +72,9 @@ public class ProfileController {
 
         String clientCookie = servletRequest.getHeader("Cookie");
 
-        return apiExecutionService.executeRequest(url, method, headers, body, clientCookie);
+        ApiResponseDto result = apiExecutionService.executeRequest(url, method, headers, body, clientCookie);
+        historyService.logExecution(userDetails.getUsername(), profile, url, method, body, result);
+        return result;
     }
 
     @GetMapping("/new")
