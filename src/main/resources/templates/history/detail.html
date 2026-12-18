@@ -160,11 +160,28 @@
                     <!-- Request Body -->
                     <div class="col-lg-6" th:if="${history.requestBody != null and not #strings.isEmpty(history.requestBody)}">
                         <div class="card card-secondary card-outline">
-                            <div class="card-header">
+                            <div class="card-header d-flex justify-content-between align-items-center">
                                 <h3 class="card-title"><i class="fas fa-file-code mr-1"></i> Request Body Sent</h3>
+                                <div class="card-tools">
+                                    <div class="btn-group btn-group-xs" role="group" aria-label="Req View Switcher">
+                                        <button type="button" class="btn btn-xs btn-secondary active" onclick="switchCardView(this, 'reqFormCard', 'reqRawGroup')">
+                                            <i class="fas fa-sliders-h mr-1"></i> Form View
+                                        </button>
+                                        <button type="button" class="btn btn-xs btn-outline-secondary" onclick="switchCardView(this, 'reqFormCard', 'reqRawGroup')">
+                                            <i class="fas fa-code mr-1"></i> Raw JSON
+                                        </button>
+                                    </div>
+                                </div>
                             </div>
                             <div class="card-body">
-                                <pre class="code-container" th:text="${history.requestBody}">Request body</pre>
+                                <div class="card card-secondary card-outline mb-0" id="reqFormCard">
+                                    <div class="card-body bg-light" id="reqFormFields" style="max-height: 350px; overflow-y: auto;">
+                                        <!-- Form fields populated by JS -->
+                                    </div>
+                                </div>
+                                <div id="reqRawGroup" style="display: none;">
+                                    <pre class="code-container" id="reqRawPre" th:text="${history.requestBody}">Request body</pre>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -172,11 +189,28 @@
                     <!-- Response Body -->
                     <div class="col-lg-6" th:classappend="${history.requestBody == null or #strings.isEmpty(history.requestBody)} ? 'col-lg-12' : ''">
                         <div class="card card-success card-outline">
-                            <div class="card-header">
+                            <div class="card-header d-flex justify-content-between align-items-center">
                                 <h3 class="card-title"><i class="fas fa-desktop mr-1"></i> Response Body Received</h3>
+                                <div class="card-tools">
+                                    <div class="btn-group btn-group-xs" role="group" aria-label="Res View Switcher">
+                                        <button type="button" class="btn btn-xs btn-secondary active" onclick="switchCardView(this, 'resFormCard', 'resRawGroup')">
+                                            <i class="fas fa-sliders-h mr-1"></i> Form View
+                                        </button>
+                                        <button type="button" class="btn btn-xs btn-outline-secondary" onclick="switchCardView(this, 'resFormCard', 'resRawGroup')">
+                                            <i class="fas fa-code mr-1"></i> Raw JSON
+                                        </button>
+                                    </div>
+                                </div>
                             </div>
                             <div class="card-body">
-                                <pre class="code-container" th:text="${history.responseBody}">Response body</pre>
+                                <div class="card card-secondary card-outline mb-0" id="resFormCard">
+                                    <div class="card-body bg-light" id="resFormFields" style="max-height: 350px; overflow-y: auto;">
+                                        <!-- Form fields populated by JS -->
+                                    </div>
+                                </div>
+                                <div id="resRawGroup" style="display: none;">
+                                    <pre class="code-container" id="resRawPre" th:text="${history.responseBody}">Response body</pre>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -194,5 +228,196 @@
 <script th:src="@{/adminlte/js/jquery.min.js}"></script>
 <script th:src="@{/adminlte/js/bootstrap.bundle.min.js}"></script>
 <script th:src="@{/adminlte/js/adminlte.min.js}"></script>
+<script>
+    function switchCardView(btn, formCardId, rawGroupId) {
+        const cardBody = btn.closest('.card').querySelector('.card-body');
+        const formCard = cardBody.querySelector('#' + formCardId);
+        const rawGroup = cardBody.querySelector('#' + rawGroupId);
+        const btnGroup = btn.parentElement;
+        const buttons = btnGroup.querySelectorAll('button');
+
+        buttons.forEach(b => {
+            b.classList.remove('btn-secondary', 'active');
+            b.classList.add('btn-outline-secondary');
+        });
+        btn.classList.remove('btn-outline-secondary');
+        btn.classList.add('btn-secondary', 'active');
+
+        if (btn.innerText.includes('Form')) {
+            formCard.style.display = 'block';
+            rawGroup.style.display = 'none';
+        } else {
+            rawGroup.style.display = 'block';
+            formCard.style.display = 'none';
+        }
+    }
+
+    function renderFormFieldsInto(rawText, containerId) {
+        const container = document.getElementById(containerId);
+        if (!container) return;
+        container.innerHTML = '';
+        try {
+            const data = JSON.parse(rawText);
+            renderDynamicFormOrTable(data, container, false, null);
+            return;
+        } catch (e) {}
+        container.innerText = rawText;
+    }
+
+    function renderDynamicFormOrTable(data, container, isEditable = false, onChangeCallback = null) {
+        container.innerHTML = '';
+        if (data === null || data === undefined) {
+            container.innerText = 'null';
+            return;
+        }
+
+        if (Array.isArray(data)) {
+            if (data.length === 0) {
+                container.innerText = '[] (Empty Array)';
+                return;
+            }
+            if (typeof data[0] === 'object' && data[0] !== null && !Array.isArray(data[0])) {
+                const tableDiv = document.createElement('div');
+                tableDiv.className = 'table-responsive';
+                const table = document.createElement('table');
+                table.className = 'table table-sm table-bordered table-striped bg-white mb-0';
+
+                const keysSet = new Set();
+                data.forEach(item => {
+                    if (item && typeof item === 'object') {
+                        Object.keys(item).forEach(k => keysSet.add(k));
+                    }
+                });
+                const keys = Array.from(keysSet);
+
+                const thead = document.createElement('thead');
+                thead.className = 'thead-light';
+                const trHead = document.createElement('tr');
+                const thIdx = document.createElement('th');
+                thIdx.innerText = '#';
+                thIdx.style.width = '40px';
+                trHead.appendChild(thIdx);
+                keys.forEach(k => {
+                    const th = document.createElement('th');
+                    th.innerText = k;
+                    trHead.appendChild(th);
+                });
+                thead.appendChild(trHead);
+                table.appendChild(thead);
+
+                const tbody = document.createElement('tbody');
+                data.forEach((item, idx) => {
+                    const tr = document.createElement('tr');
+                    const tdIdx = document.createElement('td');
+                    tdIdx.innerText = idx + 1;
+                    tdIdx.className = 'text-muted font-weight-bold';
+                    tr.appendChild(tdIdx);
+
+                    keys.forEach(k => {
+                        const td = document.createElement('td');
+                        const val = item ? item[k] : undefined;
+                        if (val !== undefined && val !== null) {
+                            td.innerText = typeof val === 'object' ? JSON.stringify(val) : String(val);
+                        } else {
+                            td.innerText = '-';
+                            td.className = 'text-muted font-italic';
+                        }
+                        tr.appendChild(td);
+                    });
+                    tbody.appendChild(tr);
+                });
+                table.appendChild(tbody);
+                tableDiv.appendChild(table);
+                container.appendChild(tableDiv);
+            } else {
+                const ul = document.createElement('ul');
+                ul.className = 'list-group list-group-flush';
+                data.forEach((item, idx) => {
+                    const li = document.createElement('li');
+                    li.className = 'list-group-item bg-white py-1';
+                    li.innerText = `${idx + 1}: ${typeof item === 'object' ? JSON.stringify(item) : String(item)}`;
+                    ul.appendChild(li);
+                });
+                container.appendChild(ul);
+            }
+        } else if (typeof data === 'object') {
+            const formRow = document.createElement('div');
+            formRow.className = 'row';
+
+            for (const [key, val] of Object.entries(data)) {
+                const col = document.createElement('div');
+                col.className = 'col-md-6 mb-3';
+
+                const label = document.createElement('label');
+                label.innerText = key;
+                label.className = 'small font-weight-bold text-dark';
+                col.appendChild(label);
+
+                if (typeof val === 'object' && val !== null) {
+                    const subContainer = document.createElement('div');
+                    subContainer.className = 'p-2 bg-white border rounded';
+                    subContainer.style.maxHeight = '200px';
+                    subContainer.style.overflowY = 'auto';
+                    renderDynamicFormOrTable(val, subContainer, false, null);
+                    col.appendChild(subContainer);
+                } else {
+                    const input = document.createElement('input');
+                    input.className = 'form-control form-control-sm ' + (isEditable ? 'dynamic-field' : 'bg-white');
+                    input.dataset.keyPath = key;
+                    if (!isEditable) input.readOnly = true;
+
+                    if (typeof val === 'boolean' && isEditable) {
+                        input.type = 'checkbox';
+                        input.checked = val;
+                        input.className = 'form-check-input ml-2';
+                        col.appendChild(input);
+                    } else if (typeof val === 'number' && isEditable) {
+                        input.type = 'number';
+                        input.value = val;
+                        col.appendChild(input);
+                    } else {
+                        input.type = 'text';
+                        input.value = val !== null && val !== undefined ? String(val) : '';
+                        col.appendChild(input);
+                    }
+
+                    if (isEditable && onChangeCallback) {
+                        input.addEventListener('input', onChangeCallback);
+                        input.addEventListener('change', onChangeCallback);
+                    }
+                }
+                formRow.appendChild(col);
+            }
+            container.appendChild(formRow);
+        } else {
+            const div = document.createElement('div');
+            div.className = 'p-2 bg-white border rounded';
+            div.innerText = String(data);
+            container.appendChild(div);
+        }
+    }
+
+    window.addEventListener('DOMContentLoaded', function() {
+        const reqRawPre = document.getElementById('reqRawPre');
+        if (reqRawPre) {
+            // Find the reqFormFields inside the same card body
+            const cardBody = reqRawPre.closest('.card-body');
+            const fieldsContainer = cardBody.querySelector('#reqFormFields');
+            if (fieldsContainer) {
+                // temporarily assign unique id or render directly
+                renderFormFieldsInto(reqRawPre.innerText, fieldsContainer.id);
+            }
+        }
+
+        const resRawPre = document.getElementById('resRawPre');
+        if (resRawPre) {
+            const cardBody = resRawPre.closest('.card-body');
+            const fieldsContainer = cardBody.querySelector('#resFormFields');
+            if (fieldsContainer) {
+                renderFormFieldsInto(resRawPre.innerText, fieldsContainer.id);
+            }
+        }
+    });
+</script>
 </body>
 </html>

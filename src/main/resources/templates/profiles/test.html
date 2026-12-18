@@ -216,13 +216,34 @@
                                     <!-- Tab content -->
                                     <div class="tab-content pt-3" id="responseTabContent">
                                         <div class="tab-pane fade show active" id="bodyTabContent" role="tabpanel">
-                                            <div class="d-flex justify-content-between mb-2">
+                                            <div class="d-flex justify-content-between align-items-center mb-2">
                                                 <small class="text-muted" id="contentTypeInfo">Content-Type: --</small>
-                                                <button class="btn btn-xs btn-outline-secondary" onclick="copyResponseBody()">
-                                                    <i class="fas fa-copy"></i> Copy Body
-                                                </button>
+                                                <div>
+                                                    <div class="btn-group btn-group-xs mr-2" role="group" aria-label="Response View Switcher">
+                                                        <button type="button" class="btn btn-xs btn-secondary active" id="btnResFormView">
+                                                            <i class="fas fa-sliders-h mr-1"></i> Form View
+                                                        </button>
+                                                        <button type="button" class="btn btn-xs btn-outline-secondary" id="btnResJsonView">
+                                                            <i class="fas fa-code mr-1"></i> Raw JSON
+                                                        </button>
+                                                    </div>
+                                                    <button class="btn btn-xs btn-outline-secondary" onclick="copyResponseBody()">
+                                                        <i class="fas fa-copy"></i> Copy Body
+                                                    </button>
+                                                </div>
                                             </div>
-                                            <pre class="response-container" id="responseBodyView">No response yet.</pre>
+
+                                            <!-- Response Form View -->
+                                            <div class="card card-secondary card-outline mt-2" id="resFormCard">
+                                                <div class="card-body bg-light" id="resFormFields" style="max-height: 400px; overflow-y: auto;">
+                                                    <span class="text-muted">No response yet.</span>
+                                                </div>
+                                            </div>
+
+                                            <!-- Response Raw JSON View -->
+                                            <div class="mt-2" id="resRawGroup" style="display: none;">
+                                                <pre class="response-container" id="responseBodyRaw">No response yet.</pre>
+                                            </div>
                                         </div>
                                         <div class="tab-pane fade" id="headersTabContent" role="tabpanel">
                                             <div class="table-responsive" style="max-height: 400px;">
@@ -306,53 +327,7 @@
     }
 
     function renderFormFields(obj, parentKey = '') {
-        dynamicFormFields.innerHTML = '';
-        const formRow = document.createElement('div');
-        formRow.className = 'row';
-
-        for (const [key, val] of Object.entries(obj)) {
-            const col = document.createElement('div');
-            col.className = 'col-md-6 mb-3';
-
-            const label = document.createElement('label');
-            label.innerText = parentKey ? `${parentKey}.${key}` : key;
-            label.className = 'small font-weight-bold text-dark';
-            col.appendChild(label);
-
-            const input = document.createElement('input');
-            input.className = 'form-control form-control-sm dynamic-field';
-            input.dataset.keyPath = key;
-
-            if (typeof val === 'boolean') {
-                input.type = 'checkbox';
-                input.checked = val;
-                input.className = 'form-check-input ml-2';
-                col.appendChild(input);
-            } else if (typeof val === 'number') {
-                input.type = 'number';
-                input.value = val;
-                col.appendChild(input);
-            } else if (typeof val === 'object' && val !== null) {
-                input.type = 'text';
-                input.value = JSON.stringify(val);
-                col.appendChild(input);
-                const hint = document.createElement('small');
-                hint.className = 'text-muted d-block';
-                hint.innerText = 'JSON object/array';
-                col.appendChild(hint);
-            } else {
-                input.type = 'text';
-                input.value = val !== null ? val : '';
-                col.appendChild(input);
-            }
-
-            // Listen to input changes to update raw JSON textarea
-            input.addEventListener('input', updateJsonFromForm);
-            input.addEventListener('change', updateJsonFromForm);
-
-            formRow.appendChild(col);
-        }
-        dynamicFormFields.appendChild(formRow);
+        renderDynamicFormOrTable(obj, dynamicFormFields, true, updateJsonFromForm);
     }
 
     function updateJsonFromForm() {
@@ -456,7 +431,10 @@
                 document.getElementById('contentTypeInfo').innerText = 'Content-Type: text/html';
 
                 const bodyView = document.getElementById('responseBodyView');
-                bodyView.innerText = text;
+                const bodyPretty = document.getElementById('responseBodyPretty');
+                const bodyRaw = document.getElementById('responseBodyRaw');
+                bodyRaw.innerText = text;
+                bodyPretty.innerText = text;
                 return;
             }
 
@@ -484,17 +462,17 @@
             document.getElementById('contentTypeInfo').innerText = `Content-Type: ${contentType}`;
 
             // Response Body Viewer (handling JSON and non-JSON gracefully)
-            const bodyView = document.getElementById('responseBodyView');
+            const bodyRaw = document.getElementById('responseBodyRaw');
+            bodyRaw.innerText = data.body || '';
             if (data.json) {
                 try {
                     const parsed = JSON.parse(data.body);
-                    bodyView.innerText = JSON.stringify(parsed, null, 2);
+                    renderResponseFormFields(parsed);
                 } catch (e) {
-                    bodyView.innerText = data.body;
+                    document.getElementById('resFormFields').innerText = data.body;
                 }
             } else {
-                // Non-JSON response handling (HTML, Plain Text, XML, etc.)
-                bodyView.innerText = data.body;
+                document.getElementById('resFormFields').innerText = data.body;
             }
 
             // Headers Table
@@ -521,13 +499,174 @@
             document.getElementById('responseStatusBadge').className = 'badge badge-danger mr-2';
             document.getElementById('responseTimeBadge').innerText = 'Time: -- ms';
             document.getElementById('contentTypeInfo').innerText = 'Content-Type: text/plain';
-            document.getElementById('responseBodyView').innerText = 'Failed to execute request or parse response: ' + err.message;
+            const errText = 'Failed to execute request or parse response: ' + err.message;
+            document.getElementById('resFormFields').innerText = errText;
+            document.getElementById('responseBodyRaw').innerText = errText;
         });
     });
 
+    function renderResponseFormFields(obj) {
+        renderDynamicFormOrTable(obj, document.getElementById('resFormFields'), false, null);
+    }
+
+    function renderDynamicFormOrTable(data, container, isEditable = false, onChangeCallback = null) {
+        container.innerHTML = '';
+        if (data === null || data === undefined) {
+            container.innerText = 'null';
+            return;
+        }
+
+        if (Array.isArray(data)) {
+            if (data.length === 0) {
+                container.innerText = '[] (Empty Array)';
+                return;
+            }
+            if (typeof data[0] === 'object' && data[0] !== null && !Array.isArray(data[0])) {
+                const tableDiv = document.createElement('div');
+                tableDiv.className = 'table-responsive';
+                const table = document.createElement('table');
+                table.className = 'table table-sm table-bordered table-striped bg-white mb-0';
+
+                const keysSet = new Set();
+                data.forEach(item => {
+                    if (item && typeof item === 'object') {
+                        Object.keys(item).forEach(k => keysSet.add(k));
+                    }
+                });
+                const keys = Array.from(keysSet);
+
+                const thead = document.createElement('thead');
+                thead.className = 'thead-light';
+                const trHead = document.createElement('tr');
+                const thIdx = document.createElement('th');
+                thIdx.innerText = '#';
+                thIdx.style.width = '40px';
+                trHead.appendChild(thIdx);
+                keys.forEach(k => {
+                    const th = document.createElement('th');
+                    th.innerText = k;
+                    trHead.appendChild(th);
+                });
+                thead.appendChild(trHead);
+                table.appendChild(thead);
+
+                const tbody = document.createElement('tbody');
+                data.forEach((item, idx) => {
+                    const tr = document.createElement('tr');
+                    const tdIdx = document.createElement('td');
+                    tdIdx.innerText = idx + 1;
+                    tdIdx.className = 'text-muted font-weight-bold';
+                    tr.appendChild(tdIdx);
+
+                    keys.forEach(k => {
+                        const td = document.createElement('td');
+                        const val = item ? item[k] : undefined;
+                        if (val !== undefined && val !== null) {
+                            td.innerText = typeof val === 'object' ? JSON.stringify(val) : String(val);
+                        } else {
+                            td.innerText = '-';
+                            td.className = 'text-muted font-italic';
+                        }
+                        tr.appendChild(td);
+                    });
+                    tbody.appendChild(tr);
+                });
+                table.appendChild(tbody);
+                tableDiv.appendChild(table);
+                container.appendChild(tableDiv);
+            } else {
+                const ul = document.createElement('ul');
+                ul.className = 'list-group list-group-flush';
+                data.forEach((item, idx) => {
+                    const li = document.createElement('li');
+                    li.className = 'list-group-item bg-white py-1';
+                    li.innerText = `${idx + 1}: ${typeof item === 'object' ? JSON.stringify(item) : String(item)}`;
+                    ul.appendChild(li);
+                });
+                container.appendChild(ul);
+            }
+        } else if (typeof data === 'object') {
+            const formRow = document.createElement('div');
+            formRow.className = 'row';
+
+            for (const [key, val] of Object.entries(data)) {
+                const col = document.createElement('div');
+                col.className = 'col-md-6 mb-3';
+
+                const label = document.createElement('label');
+                label.innerText = key;
+                label.className = 'small font-weight-bold text-dark';
+                col.appendChild(label);
+
+                if (typeof val === 'object' && val !== null) {
+                    const subContainer = document.createElement('div');
+                    subContainer.className = 'p-2 bg-white border rounded';
+                    subContainer.style.maxHeight = '200px';
+                    subContainer.style.overflowY = 'auto';
+                    renderDynamicFormOrTable(val, subContainer, false, null);
+                    col.appendChild(subContainer);
+                } else {
+                    const input = document.createElement('input');
+                    input.className = 'form-control form-control-sm ' + (isEditable ? 'dynamic-field' : 'bg-white');
+                    input.dataset.keyPath = key;
+                    if (!isEditable) input.readOnly = true;
+
+                    if (typeof val === 'boolean' && isEditable) {
+                        input.type = 'checkbox';
+                        input.checked = val;
+                        input.className = 'form-check-input ml-2';
+                        col.appendChild(input);
+                    } else if (typeof val === 'number' && isEditable) {
+                        input.type = 'number';
+                        input.value = val;
+                        col.appendChild(input);
+                    } else {
+                        input.type = 'text';
+                        input.value = val !== null && val !== undefined ? String(val) : '';
+                        col.appendChild(input);
+                    }
+
+                    if (isEditable && onChangeCallback) {
+                        input.addEventListener('input', onChangeCallback);
+                        input.addEventListener('change', onChangeCallback);
+                    }
+                }
+                formRow.appendChild(col);
+            }
+            container.appendChild(formRow);
+        } else {
+            const div = document.createElement('div');
+            div.className = 'p-2 bg-white border rounded';
+            div.innerText = String(data);
+            container.appendChild(div);
+        }
+    }
+
+    // Response View Switcher Logic
+    const btnResFormView = document.getElementById('btnResFormView');
+    const btnResJsonView = document.getElementById('btnResJsonView');
+    const resFormCard = document.getElementById('resFormCard');
+    const resRawGroup = document.getElementById('resRawGroup');
+
+    btnResFormView.addEventListener('click', function() {
+        btnResFormView.className = 'btn btn-xs btn-secondary active';
+        btnResJsonView.className = 'btn btn-xs btn-outline-secondary';
+        resFormCard.style.display = 'block';
+        resRawGroup.style.display = 'none';
+    });
+
+    btnResJsonView.addEventListener('click', function() {
+        btnResJsonView.className = 'btn btn-xs btn-secondary active';
+        btnResFormView.className = 'btn btn-xs btn-outline-secondary';
+        resRawGroup.style.display = 'block';
+        resFormCard.style.display = 'none';
+    });
+
     function copyResponseBody() {
-        const text = document.getElementById('responseBodyView').innerText;
-        navigator.clipboard.writeText(text).then(() => {
+        const activeText = resFormCard.style.display !== 'none' ?
+            document.getElementById('resFormFields').innerText :
+            document.getElementById('responseBodyRaw').innerText;
+        navigator.clipboard.writeText(activeText).then(() => {
             alert('Response body copied to clipboard!');
         }).catch(err => {
             console.error('Failed to copy text: ', err);
