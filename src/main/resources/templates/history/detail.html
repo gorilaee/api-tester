@@ -306,22 +306,35 @@
                 table.appendChild(thead);
 
                 const tbody = document.createElement('tbody');
-                data.forEach((item, idx) => {
+                data.forEach((item, rowIndex) => {
                     const tr = document.createElement('tr');
                     const tdIdx = document.createElement('td');
-                    tdIdx.innerText = idx + 1;
-                    tdIdx.className = 'text-muted font-weight-bold';
+                    tdIdx.innerText = rowIndex + 1;
+                    tdIdx.className = 'text-muted font-weight-bold align-middle';
                     tr.appendChild(tdIdx);
 
                     keys.forEach(k => {
                         const td = document.createElement('td');
+                        td.className = 'align-middle';
                         const val = item ? item[k] : undefined;
-                        if (val !== undefined && val !== null) {
-                            td.innerText = typeof val === 'object' ? JSON.stringify(val) : String(val);
-                        } else {
-                            td.innerText = '-';
-                            td.className = 'text-muted font-italic';
-                        }
+
+                        const input = document.createElement('input');
+                        input.className = 'form-control form-control-sm bg-white';
+                        input.type = 'text';
+                        input.value = (val !== undefined && val !== null) ? (typeof val === 'object' ? JSON.stringify(val) : String(val)) : '';
+
+                        input.addEventListener('input', function() {
+                            if (item && typeof item === 'object') {
+                                item[k] = input.value;
+                            }
+                        });
+                        input.addEventListener('change', function() {
+                            if (item && typeof item === 'object') {
+                                item[k] = input.value;
+                            }
+                        });
+
+                        td.appendChild(input);
                         tr.appendChild(td);
                     });
                     tbody.appendChild(tr);
