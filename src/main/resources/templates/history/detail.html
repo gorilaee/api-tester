@@ -158,7 +158,7 @@
                     </div>
 
                     <!-- Request Body -->
-                    <div class="col-lg-6" th:if="${history.requestBody != null and not #strings.isEmpty(history.requestBody)}">
+                    <div class="col-12" th:if="${history.requestBody != null and not #strings.isEmpty(history.requestBody)}">
                         <div class="card card-secondary card-outline">
                             <div class="card-header d-flex justify-content-between align-items-center">
                                 <h3 class="card-title"><i class="fas fa-file-code mr-1"></i> Request Body Sent</h3>
@@ -187,7 +187,7 @@
                     </div>
 
                     <!-- Response Body -->
-                    <div class="col-lg-6" th:classappend="${history.requestBody == null or #strings.isEmpty(history.requestBody)} ? 'col-lg-12' : ''">
+                    <div class="col-12">
                         <div class="card card-success card-outline">
                             <div class="card-header d-flex justify-content-between align-items-center">
                                 <h3 class="card-title"><i class="fas fa-desktop mr-1"></i> Response Body Received</h3>
